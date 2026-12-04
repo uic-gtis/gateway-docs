@@ -1895,6 +1895,13 @@ GET or POST. The POST body may contain:
 
 ### Response
 
+> [!NOTE]
+> Testing websites only: the `"Partial"` value, `"Unknown"` for an unrecognised status, and the
+> 15-minute refresh described below are not yet available in production. They will become
+> available in production when [gateway #586](https://github.com/uic-gtis/gateway/pull/586) is
+> deployed there. Until then, production reports a rest area whose building is closed but whose
+> parking lot is open as `"Yes"`, and refreshes the data once a day.
+
 The response is a GeoJSON FeatureCollection with a Point feature for each rest area.
 Rest areas with no latitude or longitude are omitted. The collection timestamp is the
 last update time of the rest area data. Feature properties:
