@@ -15,14 +15,14 @@ Output is in [comma-separated values (CSV)](https://en.wikipedia.org/wiki/Comma-
 The full output currently includes more than 4,000 camera views:
 
 ```csv
-ImgPath,CameraLocation,CameraDirection,y,x,SnapShot,WarningAge,TooOld,AgeInMinutes,VideoUrl
-https://travelmidwest.com/showCamera?id=IL-IDOTD1-IK14F,"I-290/I-88 Split HD",NONE,41.873,-87.9052,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD1_1_Cook_EB_I-290_4187300_-8790520_1_NONE.jpg",true,true,135160,
-https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=E,"County Farm / Main Ent",E,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_E.jpg",false,false,1,
-https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=N,"County Farm / Main Ent",N,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_N.jpg",false,false,1,
-https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=S,"County Farm / Main Ent",S,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_S.jpg",false,false,1,
-https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=W,"County Farm / Main Ent",W,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_W.jpg",false,false,1,
-https://travelmidwest.com/showCamera?id=IL-IDOTD4-camera_199&direction=E,"I-74 at Glen Oak DMS (#4199)",E,40.699712,-89.59306,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD4_4_Peoria_SEB_I-74_4069971_-8959306_1_E.jpg",false,false,3,
-https://travelmidwest.com/showCamera?id=IL-IDOTD4-camera_199&direction=W,"I-74 at Glen Oak DMS (#4199)",W,40.699712,-89.59306,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD4_4_Peoria_SEB_I-74_4069971_-8959306_1_W.jpg",false,false,3,
+ImgPath,CameraLocation,CameraDirection,y,x,SnapShot,WarningAge,TooOld,AgeInMinutes,VideoUrl,IdotDistrict
+https://travelmidwest.com/showCamera?id=IL-IDOTD1-IK14F,"I-290/I-88 Split HD",NONE,41.873,-87.9052,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD1_1_Cook_EB_I-290_4187300_-8790520_1_NONE.jpg",true,true,135160,1
+https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=E,"County Farm / Main Ent",E,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_E.jpg",false,false,1,1
+https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=N,"County Farm / Main Ent",N,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_N.jpg",false,false,1,1
+https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=S,"County Farm / Main Ent",S,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_S.jpg",false,false,1,1
+https://travelmidwest.com/showCamera?id=IL-DUPAGECOUNTY-1&direction=W,"County Farm / Main Ent",W,41.86603,-88.14337,"https://cctv.travelmidwest.com/snapshots/IL-DUPAGECOUNTY_1_DuPage_SB_County-Farm_4186603_-8814337_1_W.jpg",false,false,1,1
+https://travelmidwest.com/showCamera?id=IL-IDOTD4-camera_199&direction=E,"I-74 at Glen Oak DMS (#4199)",E,40.699712,-89.59306,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD4_4_Peoria_SEB_I-74_4069971_-8959306_1_E.jpg",false,false,3,4
+https://travelmidwest.com/showCamera?id=IL-IDOTD4-camera_199&direction=W,"I-74 at Glen Oak DMS (#4199)",W,40.699712,-89.59306,"https://cctv.travelmidwest.com/snapshots/IL-IDOTD4_4_Peoria_SEB_I-74_4069971_-8959306_1_W.jpg",false,false,3,4
 ```
 
 > [!IMPORTANT]
@@ -32,7 +32,7 @@ https://travelmidwest.com/showCamera?id=IL-IDOTD4-camera_199&direction=W,"I-74 a
 > [Camera identifiers](gateway-api/show-camera.md#camera-identifiers) for the details; the
 > change lands with the release that introduces IDOT's per-district image layout.
 
-The first line is a header row providing field/column labels for the remaining rows:
+The first line is a header row providing field/column labels for the remaining rows. There is one row per camera view, so a multi-directional camera appears once for each direction it faces; to count cameras rather than views, group rows by the `id` in the **ImgPath** column.
 
 | Column | Value |
 | --- | --- |
@@ -46,6 +46,7 @@ The first line is a header row providing field/column labels for the remaining r
 | TooOld | "true" if no image has been received from the camera for 30 minutes, otherwise "false". |
 | AgeInMinutes | This is the number of minutes that have elapsed between the time the `cameraInfo.csv` file was downloaded and when the camera last sent an image to the Gateway/TravelMidwest.com. |
 | VideoUrl | HLS link to the live video for cameras that have live video and whose feed is currently allowed. Empty for every other camera, which is most of them. The link expires about two minutes after the file is downloaded (2 to 3 minutes), after which the CDN refuses it with HTTP 403: download the file again for a fresh one, and do not store or republish it. There is no expiry column; the expiry is the `expires=` value inside the link, in Unix seconds. |
+| IdotDistrict | The Illinois Department of Transportation district the camera is in, 1 through 9. Empty for a camera outside Illinois, or one whose coordinates are unknown. The district comes from the camera's coordinates (the `y` and `x` columns), so it is present for every Illinois camera whatever agency owns it, including county and Tollway cameras, and it does not depend on the `SnapShot` file name. Every row of a multi-directional camera carries the same value. This column is new: it appears with the release that follows December 2026, as the last column, and any further columns will also be added at the end, so the positions of existing columns do not change. |
 
 ## ArcGIS Online Integration
 
