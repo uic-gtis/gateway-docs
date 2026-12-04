@@ -611,8 +611,9 @@ The response for a Camera request is a GeoJSON FeatureCollection with additional
   - video — true if the camera has live video configured, false otherwise. Drives a distinct map icon
   - idotDistrict — the IDOT district (1 through 9) the camera is in, taken from the camera's
     coordinates, so every Illinois camera has one whatever agency owns it. 0 for a camera outside
-    Illinois; null when nothing is known about the camera's snapshot. Before 2026-12 the district
-    was known only for cameras whose images the Gateway hosts, so Lake County cameras reported 0
+    Illinois; null when nothing is known about the camera's snapshot. Earlier releases
+    knew the district only for cameras whose images the Gateway hosts, so Lake County cameras
+    reported 0
   - type — "Feature"
   - geometry — a GeoJSON Point object with the following fields:
   - properties — a JSON object with the following fields
