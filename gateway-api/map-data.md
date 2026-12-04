@@ -1895,6 +1895,13 @@ GET or POST. The POST body may contain:
 
 ### Response
 
+> [!NOTE]
+> Testing websites only: the `"Partial"` value, `"Unknown"` for an unrecognised status, and the
+> 15-minute refresh described below are not yet available in production. They will become
+> available in production when [gateway #586](https://github.com/uic-gtis/gateway/pull/586) is
+> deployed there. Until then, production reports a rest area whose building is closed but whose
+> parking lot is open as `"Yes"`, and refreshes the data once a day.
+
 The response is a GeoJSON FeatureCollection with a Point feature for each rest area.
 Rest areas with no latitude or longitude are omitted. The collection timestamp is the
 last update time of the rest area data. Feature properties:
@@ -1905,9 +1912,19 @@ last update time of the rest area data. Feature properties:
   records an address field; this property carries whichever is present, preferring
   address.
 - description — description of the rest area and its facilities
-- open — `"Yes"`, `"No"`, or `"Unknown"` when the operating agency does not report status
+- open — whether the rest area is open:
+  - `"Yes"` — open
+  - `"No"` — closed
+  - `"Partial"` — the building is closed but the parking lot is open (Illinois reports this as
+    "Building closed / Parking lot open")
+  - `"Unknown"` — the operating agency reports no status, or reports one the gateway does not
+    recognise
 
-Responses are cached for 15 minutes and carry an ETag.
+  The description repeats the agency's status text as written. Treat any value other than `"Yes"`
+  as not fully open; more values may be added.
+
+The rest area data is refreshed from the operating agencies every 15 minutes. Responses are cached
+for a further 15 minutes and carry an ETag.
 
 ## Weigh Stations
 
