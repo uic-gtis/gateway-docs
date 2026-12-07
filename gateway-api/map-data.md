@@ -513,7 +513,7 @@ The response is a GeoJSON FeatureCollection with additional fields for the const
   - src — the name of the source agency
   - lstUpd — the formatted last update time of the construction
   - mo — true or false, whether the construction is a moving operation
-  - lanes — "full" if the construction is a full closure, "partial" if not, "unknown" if the location cannot be resolved
+  - lanes — "full" for a full closure, "none" when all locations explicitly report open lanes (including open lanes with a restriction), "unknown" if the location cannot be resolved, or "partial" otherwise
   - auth — true if the response was generated for an authenticated caller, false otherwise
   - type — "Feature"
   - geometry — a GeoJSON GeometryCollection object with the following fields:
