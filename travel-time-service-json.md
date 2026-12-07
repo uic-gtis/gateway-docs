@@ -173,6 +173,13 @@ The service will respond with GeoJSON as follows:
   - lengthInMeters: decimal number representing length of route for input locations
   - realTimePercentage: amount of real time data 0.0 to 1.0 with 0.7 being historical data cutoff
   - locationError: null or a string representing location parsing/resolving error
+  - cappedTravelTimeInSeconds: decimal number, the travel time in seconds with every part of the route held at or below its speed limit. Where HERE measured the road, HERE's own capped speed is used; elsewhere the measured speed is capped at the posted limit. Never less than travelTimeInSeconds.
+  - speedLimitTravelTimeInSeconds: decimal number, the travel time in seconds driving the whole route at exactly its posted speed limits (55 mph on expressways and 35 mph elsewhere where the limit is not known). It does not depend on traffic.
+
+> [!NOTE]
+> cappedTravelTimeInSeconds and speedLimitTravelTimeInSeconds are not yet available in production. They are deployed on testing81 and will become available in production when [gateway #596](https://github.com/uic-gtis/gateway/pull/596) is deployed there.
+
+travelTimeInSeconds reports how fast traffic is actually moving, including above the speed limit. To compare with a travel time posted on a dynamic message sign, which will not show a time faster than the limit, use cappedTravelTimeInSeconds. speedLimitTravelTimeInSeconds is the lowest time such a sign can post for the route.
 
 ## Example
 
@@ -199,7 +206,9 @@ The resulting JSON output (reformatted for easier readability):
         "oldestTimestamp": 1568651615000,
         "lengthInMeters": 17799.734130859375,
         "realTimePercentage": 0.9365556208333028,
-        "locationError": null
+        "locationError": null,
+        "cappedTravelTimeInSeconds": 908.5113646840339,
+        "speedLimitTravelTimeInSeconds": 723.9512258046162
     }
 }
 ```
