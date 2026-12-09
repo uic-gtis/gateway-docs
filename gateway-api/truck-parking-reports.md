@@ -146,10 +146,10 @@ Response:
 ### Road distance mode
 
 > [!NOTE]
-> Testing websites only: road distance mode is not yet available in production. It will become
-> available in production when [gateway #603](https://github.com/uic-gtis/gateway/pull/603) is
-> deployed there. Until then, production ignores `roadDistance` and `limit` and returns the
-> straight-line report.
+> Not yet available: road distance mode is added by
+> [gateway #603](https://github.com/uic-gtis/gateway/pull/603). It reaches the testing websites
+> when that pull request is merged, and production when it is deployed there. Until then the
+> server ignores `roadDistance` and `limit` and returns the straight-line report.
 
 A straight line can rank a lot behind the driver, or across the median, ahead of one a few miles on along their own side of the road. With `roadDistance=true` the report routes from currentPosition to the `limit` lots nearest in a straight line and ranks those lots by driving distance.
 
