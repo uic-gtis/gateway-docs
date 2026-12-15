@@ -1967,8 +1967,10 @@ Responses are cached for 15 minutes and carry an ETag.
 
 The truckRestrictionMap.json endpoint provides restrictions on oversize and overweight loads in
 Illinois: a maximum width, height, length or weight on a stretch of road, or a stretch closed to
-permit loads. They come from IDOT's Road_Construction_Public layer, District 1 included, and are
-not listed under [Construction](#construction).
+permit loads. They come from IDOT's Road_Construction_Public layer, District 1 included.
+
+Size limits are not listed under [Construction](#construction). Permit closures can also appear there
+because the road is closed to all traffic, but the construction feed excludes District 1 by default.
 
 ### Request
 
@@ -1991,8 +1993,7 @@ properties:
 - state — two-letter state, `"IL"`
 - route — route as IDOT writes it, for example `"I057"`; null when IDOT gives none
 - location — where the restriction applies, in IDOT's words
-- kind — `"SIZE_LIMIT"`, or `"CLOSED_TO_PERMITS"` for a road closed to permit loads (the road is
-  then closed to all traffic as well, and also appears under Construction)
+- kind — `"SIZE_LIMIT"`, or `"CLOSED_TO_PERMITS"` for a road closed to permit loads
 - closedToPermits — true when no permit load may use the road
 - maxWidthInches — the width limit in inches, or null when there is none
 - maxWidth — the same as text, for example `"10 ft 6 in"`
