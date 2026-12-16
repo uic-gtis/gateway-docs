@@ -1958,3 +1958,91 @@ Stations with no latitude or longitude are omitted. Feature properties:
 - open — `"Yes"`, `"No"`, or `"Unknown"` when the operating agency does not report status
 
 Responses are cached for 15 minutes and carry an ETag.
+
+## Truck Restrictions
+
+> [!NOTE]
+> This endpoint is present in the application but is not yet deployed to
+> travelmidwest.com; it currently returns 404 there.
+
+The truckRestrictionMap.json endpoint provides restrictions on oversize and overweight loads in
+Illinois: a maximum width, height, length or weight on a stretch of road, or a stretch closed to
+permit loads. They come from IDOT's Road_Construction_Public layer, District 1 included.
+
+Size limits are not listed under [Construction](#construction). Permit closures can also appear there
+because the road is closed to all traffic, but the construction feed excludes District 1 by default.
+
+### Request
+
+```console
+https://travelmidwest.com/lmiga/truckRestrictionMap.json
+```
+
+GET or POST. The POST body may contain:
+
+- bbox — see [Bounding Box](#bounding-box) section (optional; all restrictions are returned when omitted)
+
+### Response
+
+The response is a GeoJSON FeatureCollection with a feature for each restriction in force now. The
+geometry is a MultiLineString where IDOT gives a stretch of road and a Point where it gives a
+place. A restriction that has not started, has expired, or has no geometry is omitted. Feature
+properties:
+
+- id — IDOT's identifier for the restriction
+- state — two-letter state, `"IL"`
+- route — route as IDOT writes it, for example `"I057"`; null when IDOT gives none
+- location — where the restriction applies, in IDOT's words
+- kind — `"SIZE_LIMIT"`, or `"CLOSED_TO_PERMITS"` for a road closed to permit loads
+- closedToPermits — true when no permit load may use the road
+- maxWidthInches — the width limit in inches, or null when there is none
+- maxWidth — the same as text, for example `"10 ft 6 in"`
+- maxHeightInches — the height limit in inches, or null
+- maxHeight — the same as text
+- maxLengthInches — the length limit in inches, or null
+- maxLength — the same as text
+- maxWeightPounds — the weight limit in pounds, or null
+- maxWeight — the same as text, for example `"80,000 lb"`
+- restriction — IDOT's words for the restriction, for example `"10-06 MAX WIDTH"`
+- sourceText — IDOT's whole description, with the dates
+- effective — when the restriction starts, in milliseconds since the epoch
+- expires — when it ends, in milliseconds since the epoch
+- lastUpdate — when the gateway last saw it change, in milliseconds since the epoch
+
+### Example
+
+```json
+{
+    "type": "FeatureCollection",
+    "features": [{
+        "type": "Feature",
+        "geometry": {
+            "type": "MultiLineString",
+            "coordinates": [[[-88.2465, 40.0626], [-88.2401, 40.1053]]]
+        },
+        "properties": {
+            "id": "{02E53185-4847-4085-A2AE-8E805A7F7A12}",
+            "state": "IL",
+            "route": "I057",
+            "location": "I057: CHAMPAIGN-MP 236 TO MP 239",
+            "kind": "SIZE_LIMIT",
+            "closedToPermits": false,
+            "maxWidthInches": 288,
+            "maxWidth": "24 ft",
+            "maxHeightInches": null,
+            "maxHeight": null,
+            "maxLengthInches": null,
+            "maxLength": null,
+            "maxWeightPounds": null,
+            "maxWeight": null,
+            "restriction": "24-00 MAX WIDTH",
+            "sourceText": "I057: CHAMPAIGN-MP 236 TO MP 239-EFF 12/19/2025-EXP 7/31/2027-----24-00 MAX WIDTH",
+            "effective": 1766124000000,
+            "expires": 1817010000000,
+            "lastUpdate": 1797357600000
+        }
+    }]
+}
+```
+
+The gateway reads IDOT's layer every hour. Responses are cached for 15 minutes and carry an ETag.

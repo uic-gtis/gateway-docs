@@ -100,6 +100,12 @@ MAPPING = {
         "java": "webapp/src/main/java/com/gcmtravel/web/json/TpimsProperties.java",
         "class": "TpimsProperties",
     },
+    "truckRestrictionMap.json": {
+        "doc": "gateway-api/map-data.md",
+        "heading": "Truck Restrictions",
+        "java": "webapp/src/main/java/com/gcmtravel/web/json/TruckRestrictionMapJsonController.java",
+        "class": "TruckRestrictionProperties",
+    },
     "ferryMap.json": {
         "doc": "gateway-api/map-data.md",
         "heading": "Ferry",
