@@ -311,9 +311,12 @@ When a user is approved (changing from unapproved to approved):
 ### Address Country
 
 `address.country` is the ISO 3166-1 alpha-2 code of the user's country, such as `US` or `CA`
-(gateway#608). Responses always carry it: a user whose country was never recorded reads back as
-`US`. On update it is stored in upper case, absent or blank means `US`, and a code that is not a
-known country is refused with a `400` naming the field `address.country`.
+(gateway#608). A user without an address has no `address.country`. When an address exists,
+the response shows `US` if the stored country is missing or blank.
+
+Omitting `address` leaves the stored address unchanged on update. If you send an address,
+a missing or blank `country` defaults to `US`. The gateway stores the code in upper case and
+rejects unknown codes with a `400` naming the field `address.country`.
 
 Unlike registration and the user's own account page, this endpoint does not check `zip`, so that
 an administrator can still save a user whose address predates the rules. Every user registered
