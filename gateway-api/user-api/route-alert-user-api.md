@@ -305,7 +305,7 @@ Registered trip alert users can create custom routes to receive email alerts on 
 
 ### POST /lmiga/routePlanner.json
 
-Plans a route and provides information on it. This endpoint is public (no authentication required).
+Plans a route and returns its path. This endpoint is public (no authentication required).
 
 Payload
 
@@ -313,15 +313,19 @@ Payload
 {
   "start": {
     "latLng": { "lat": 44.0, "lng": -88.0 },
-    "address": "descriptive text" | null
+    "address": "descriptive text" | null,
+    "heading": <degrees clockwise from true north>     // optional, see Placement options
   },
   "end": {
-  "latLng": { "lat": 44.0, "lng": -88.0 },
-    "address": "descriptive text" | null
+    "latLng": { "lat": 44.0, "lng": -88.0 },
+    "address": "descriptive text" | null,
+    "snapToMainline": true | false,                    // optional, see Placement options
+    "direction": "N" | "S" | "E" | "W"                 // optional, with snapToMainline
   },
   "waypoints": [
     { "lat": 44.0, "lng": -88.0 }, { "lat": 43.0, "lng": -87.0 }
     ],
+  "keepToRamps": true | false,                         // optional, see Placement options
   // the following options are not required in the request
   "useStartDirection": true | false,
   "maxDistance": <meters>,
@@ -340,11 +344,40 @@ Payload
   "tollSegmentPenaltyCost": <double>,
   "avoidHighways": true | false,
   "highwaySegmentPenaltyFactor": <double>,
+  "allowEmergencyOnlyLinks": true | false,
   "expresswaySpeedInMetersPerSecond": 26.82,
   "majorArterialSpeedInMetersPerSecond": 17.88,
   "otherSpeedInMetersPerSecond": 11.18
 }
 ```
+
+**allowEmergencyOnlyLinks** (default false) lets the route use links only emergency vehicles may use, such as median crossovers.
+
+#### Placement options
+
+By default the start and the destination go on the road their **address** names, or on the nearest suitable road. Three optional fields place them the way a vehicle on an expressway is placed instead. They are meant for a driver heading to a place beside an expressway, such as a truck parking rest area:
+
+| Field | Applies to | Description |
+| --- | --- | --- |
+| heading | start | The vehicle's heading in degrees clockwise from true north, as the browser's `coords.heading` gives it. The start goes on the carriageway travelling that way, and the route must start in that direction. If no carriageway near the start goes that way, the start goes on the nearest road and the route may start either way. Omit it, or send null, when the heading is unknown. |
+| snapToMainline | end | When true, the destination goes on the through lanes of the nearest expressway within 1 km, not on a road nearer to it such as a rest area's own roads. The route then ends on that carriageway beside the destination, not inside a rest area. With no expressway within 1 km, the destination goes on the nearest road. |
+| direction | end | `N`, `S`, `E` or `W`, only with **snapToMainline**: the direction of travel the destination serves. The carriageway signed for that direction is chosen when it is no more than 150 m farther away than the nearest one. (The Funks Grove northbound rest area, I-55 mile 149, is nearer to the southbound lanes than to its own.) |
+| keepToRamps | request | When true, the route may leave a controlled-access expressway only by a ramp. It cannot turn around through a median link or a rest area. |
+
+Each option replaces the address-based placement for the end it is set on. An end without one is placed as usual.
+
+With these options, the route is the one behind the road distance that `tpimsGpsReport.json?roadDistance=true` gives for the same position, heading and parking lot. Send `"heading"`, `"snapToMainline": true` with the lot's **direction**, `"keepToRamps": true` and `"metric": "STATIC_TRAVEL_TIME"`; **lengthMeters** is then that road distance in meters.
+
+```json
+{
+  "start": { "latLng": { "lat": 39.80, "lng": -89.65 }, "heading": 12.5 },
+  "end":   { "latLng": { "lat": 39.89, "lng": -89.61 }, "snapToMainline": true, "direction": "N" },
+  "keepToRamps": true,
+  "metric": "STATIC_TRAVEL_TIME"
+}
+```
+
+The placement options cannot be combined with **waypoints**.
 
 Successful Response (200 status)
 
@@ -355,51 +388,46 @@ The route will be planned and the resulting route is returned. The response incl
   "success": true,
   "data": {
     "path": [ { "lat": 44.0, "lng": -88.0 }, ... { "lat": 42.0, "lng": -86.0 } ],
-    "travelTimeSeconds": 120.0,
     "lengthMeters": 1200.0,
-    "averageSpeedMph": 60.0,
-    "congestionLevel": "NON_CONGESTION",
     "routeData": { ... },
-    "links": [
-      { "c": [ { "lat": 44.0, "lng": -88.0 }, ... ], "s": 26.82 }
-    ],
-    "incidents": [
-      {
-        "externalId": "EVT-123",
-        "description": "Major accident on I-90",
-        "severity": "HIGH",
-        "distanceAlongRouteMeters": 5432.1,
-        "locationDescription": "I-90 near Lake Shore Drive",
-        "lat": 41.88,
-        "lng": -87.63,
-        "popup": { ... }
-      }
-    ],
-    "roadWork": [
-      {
-        "externalId": "CON-456",
-        "description": "Lane closure",
-        "severity": "MEDIUM",
-        "distanceAlongRouteMeters": 8200.0,
-        "locationDescription": "I-290 westbound",
-        "lat": 41.87,
-        "lng": -87.75,
-        "popup": { ... }
-      }
-    ]
+    "driveTimeSeconds": 72.0
   },
   "error": null
 }
 ```
 
+| Field | Description |
+| --- | --- |
+| path | The route's shape, from start to destination. |
+| lengthMeters | The route's length in meters. |
+| routeData | The planned route, opaque (see below). |
+| driveTimeSeconds | Drive time over the route in seconds, from live traffic where available, otherwise at the speed limits. Only present when a placement option is used. |
+
 > [!NOTE]
 >   **routeData** is an opaque object. Do not modify or inspect its contents. Pass it unchanged to create.json or the update route endpoint to skip re-planning. If omitted from those requests, the server will re-plan the route from waypoints using default route options.
 
-> [!NOTE]
->   **links** contains speed segments for rendering color-coded traffic overlays. Each entry has **c** (array of lat/lng coordinates) and **s** (speed in meters per second).
+Live traffic for a planned route is a separate request: POST `{ "routeData": { ... } }` to `/lmiga/routeTraffic.json` (public). The response has the same fields as a stored route's [routeTraffic.json](#get-idroutetrafficjson): travel time, speed, congestion level, speed segments (**links**), incidents and road work.
 
-> [!NOTE]
->   **popup** in incident and roadWork entries contains formatted properties matching the react-ui map popup format (IncidentProperties / ConstructionProperties).
+Error Responses
+
+| Status | error.code | When |
+| --- | --- | --- |
+| 400 | OUT_OF_COVERAGE | The start, the destination or a via point is outside the Travel Midwest coverage area. |
+| 400 | INVALID_OPTIONS | The placement options are combined in a way they cannot be: with **waypoints**; **heading** on the destination; **snapToMainline** or **direction** on the start; **direction** without **snapToMainline**; or a **direction** other than N, S, E or W. |
+| 400 | MALFORMED_REQUEST | The request body cannot be read. |
+| 422 | NO_ROUTE | No route can be found between the locations. |
+| 500 | ROUTE_FAILED | Planning failed unexpectedly. |
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "INVALID_OPTIONS",
+    "message": "Via points cannot be combined with heading, snapToMainline or keepToRamps."
+  }
+}
+```
 
 ### POST /lmiga/tripRouteCameras.json
 
