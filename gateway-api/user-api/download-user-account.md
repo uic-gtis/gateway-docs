@@ -38,8 +38,9 @@ POST /lmiga/user/register.json
  "address": {
    "street":        "string",
    "city":          "string",
-   "state":         "string",
-   "zip":           "string"
+   "state":         "string",               // state, province or region
+   "zip":           "string",               // ZIP or ZIP+4 in the U.S., postal code elsewhere
+   "country":       "string"                // ISO 3166-1 alpha-2, e.g. "US", "CA"; absent means "US"
   },
  "intendedUsage":   "string",               // what user intends to use data for
  "intendedLocation":"string",               // where data will be displayed
@@ -81,6 +82,23 @@ On validation or server error, returns:
 }
 ```
 
+#### Address
+
+Addresses outside the U.S. are accepted (gateway#608). `address.country` is an ISO 3166-1
+alpha-2 code, in either case; the gateway stores it in upper case. When it is absent or blank
+the address is a U.S. one, as it was before the field existed. The rules for `zip` depend on the
+country:
+
+| `country` | `zip` | Message when it does not fit |
+| --- | --- | --- |
+| `US`, absent or blank | ZIP or ZIP+4 (`60607`, `60607-7053`) | `Invalid ZIP code format: …` |
+| any other code | letters, digits, spaces and hyphens, up to 12 characters, starting and ending with a letter or digit (`K1A 0B1`, `G12 8RZ`, `158-0098`) | `Invalid postal code format: …` |
+
+An empty `zip` is accepted for any country, since some countries have no postal codes. `state`
+is free text and is not required by the gateway. A `country` that is not a known ISO code is
+refused with `Country must be a two-letter ISO 3166-1 code, such as US or CA.` Each of these is a
+`400` with error code `VALIDATION_ERROR`. The same rules apply when a user updates the account.
+
 > [!NOTE]
 > This endpoint performs:
 >
@@ -118,7 +136,8 @@ On success (HTTP 200):
     "street": "string",
     "city": "string",
     "state": "string",
-    "zip": "string"
+    "zip": "string",
+    "country": "string"
   },
   "faxNumber": "string",
   "requestLink": boolean,
@@ -170,7 +189,8 @@ POST /lmiga/user/download/account.json
     "street": "string",
     "city": "string",
     "state": "string",
-    "zip": "string"
+    "zip": "string",
+    "country": "string"
   },
   "faxNumber": "string",
   "requestLink": boolean,

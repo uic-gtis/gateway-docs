@@ -92,7 +92,8 @@ Returns a JSON object with the following structure:
     "street": "123 Main St",
     "city": "Chicago",
     "state": "IL",
-    "zip": "60601"
+    "zip": "60601",
+    "country": "US"
   },
   "faxNumber": "555-123-4568",
   "approved": "2025-03-17T09:45:00.000Z", 
@@ -175,7 +176,8 @@ The request body should be a JSON object with the following structure:
     "street": "123 Main St",
     "city": "Chicago",
     "state": "IL",
-    "zip": "60601"
+    "zip": "60601",
+    "country": "US"
   },
   "faxNumber": "555-123-4568",
   "approved": "2025-03-17T09:45:00.000Z",
@@ -306,6 +308,21 @@ When a user is approved (changing from unapproved to approved):
 - The system triggers the full user approval process
 - The `updated` timestamp is automatically set to the current date and time
 
+### Address Country
+
+`address.country` is the ISO 3166-1 alpha-2 code of the user's country, such as `US` or `CA`
+(gateway#608). A user without an address has no `address.country`. When an address exists,
+the response shows `US` if the stored country is missing or blank.
+
+Omitting `address` leaves the stored address unchanged on update. If you send an address,
+a missing or blank `country` defaults to `US`. The gateway stores the code in upper case and
+rejects unknown codes with a `400` naming the field `address.country`.
+
+Unlike registration and the user's own account page, this endpoint does not check `zip`, so that
+an administrator can still save a user whose address predates the rules. Every user registered
+before the field existed was recorded as `US`, including the few with foreign postal codes; an
+administrator corrects those by setting their country here.
+
 ## Examples
 
 ### Fetching All Download Users
@@ -346,7 +363,8 @@ Request Body:
     "street": "233 S Wacker Dr",
     "city": "Chicago",
     "state": "IL",
-    "zip": "60606"
+    "zip": "60606",
+    "country": "US"
   },
   "approved": "2025-03-30T14:00:00.000Z",  
   "neverExpires": true,

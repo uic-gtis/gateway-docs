@@ -78,7 +78,8 @@ Example response:
     "street": "123 Main St",
     "city": "Chicago",
     "state": "IL",
-    "zip": "60601"
+    "zip": "60601",
+    "country": "US"
   },
   "roles": ["download", "viewer"],
   "contextPath": "download"
